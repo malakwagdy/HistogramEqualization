@@ -1,0 +1,38 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE/editor settings
+.idea/
+*.iml
+.vscode/
+.fleet/
+.history/
+*~
+*.swp
+*.swo
+
+# Build output
+/build/
+/cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+CMakeLists.txt
+cmake_install.cmake
+compile_commands.json
+
+# Compiled artifacts
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+
+# Logs and temporary files
+*.log
+*.tmp
