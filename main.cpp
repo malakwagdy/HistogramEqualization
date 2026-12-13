@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
-#include <ctime>
+#include <chrono>
+#include <cmath>
 #include <filesystem>
 
 #define STB_IMAGE_IMPLEMENTATION
@@ -65,16 +66,50 @@ int main()
     int ImageWidth = 0, ImageHeight = 0;
     double TotalTime = 0;
 
-    string img = "../Data/Input/image.png";
+    string img = "../Data/Input/test.jpg";
     int* imageData = inputImage(&ImageWidth, &ImageHeight, img);
 
-    clock_t start_s = clock();
-    /*
-        Image processing logic goes here
-    */
-    clock_t stop_s = clock();
+    int totalPixels = ImageWidth * ImageHeight;
+    int histogram[256] = {0};
+    double probability[256] = {0.0};
+    double cdf[256] = {0.0};
+    int lut[256] = {0};
 
-    TotalTime += (stop_s - start_s) / double(CLOCKS_PER_SEC) * 1000.0;
+    auto start_s = chrono::high_resolution_clock::now();
+
+    // Step 1: Count pixel frequencies for each intensity level
+    for (int i = 0; i < totalPixels; i++)
+    {
+        histogram[imageData[i]]++;
+    }
+
+    // Step 2: Calculate probability (count / total_pixels)
+    for (int i = 0; i < 256; i++)
+    {
+        probability[i] = static_cast<double>(histogram[i]) / totalPixels;
+    }
+
+    // Step 3: Compute Cumulative Distribution Function (CDF)
+    cdf[0] = probability[0];
+    for (int i = 1; i < 256; i++)
+    {
+        cdf[i] = cdf[i - 1] + probability[i];
+    }
+
+    // Step 4: Scale CDF by 255 and apply floor() rounding to build LUT
+    for (int i = 0; i < 256; i++)
+    {
+        lut[i] = static_cast<int>(floor(cdf[i] * 255.0));
+    }
+
+    // Step 5: Remap every input pixel using the LUT
+    for (int i = 0; i < totalPixels; i++)
+    {
+        imageData[i] = lut[imageData[i]];
+    }
+
+    auto stop_s = chrono::high_resolution_clock::now();
+    TotalTime = chrono::duration<double, milli>(stop_s - start_s).count();
     createImage(imageData, ImageWidth, ImageHeight, 1);
     cout << "time: " << TotalTime << " ms" << endl;
 
