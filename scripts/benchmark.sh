@@ -33,7 +33,7 @@ for image in "${IMAGES[@]}"; do [[ -f "$image" ]] || die "Input image not found:
 for n in "${THREADS[@]}" "${PROCESSES[@]}"; do [[ "$n" =~ ^[1-9][0-9]*$ ]] || die "Worker counts must be positive integers."; done
 
 # A unique run directory prevents stale measurements from previous runs mixing in.
-RUN_ID="$(date +%Y%m%d_%H%M%S)_$"
+RUN_ID="$(date +%Y%m%d_%H%M%S)_$$"
 RESULT_ROOT="$RESULTS_DIR/$RUN_ID"
 RAW_DIR="$RESULT_ROOT/raw"
 mkdir -p "$RAW_DIR" Data/Output
