@@ -310,7 +310,9 @@ void writeComparisonCsv(
     double mpiMs,
     int processCount,
     bool openMPCorrect,
-    bool mpiCorrect)
+    bool mpiCorrect,
+    int width,
+    int height)
 {
     fs::create_directories(fs::path(path).parent_path());
     std::ofstream file(path);
@@ -344,62 +346,46 @@ int main(int argc, char* argv[])
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     MPI_Comm_size(MPI_COMM_WORLD, &processCount);
 
-    int choice = 0;
-    int threadCount = 4;
-    char imagePath[MAX_PATH_LENGTH] = "Data/Input/test.jpg";
+    int choice = 4;
+    int threadCount = 1;
+    char imagePath[MAX_PATH_LENGTH] = {};
 
-    if (rank == 0)
+    if (argc != 4 || std::string(argv[1]) != "--benchmark")
     {
-        std::cout << "\n========================================\n"
-                  << "     HISTOGRAM EQUALIZATION SYSTEM\n"
-                  << "========================================\n"
-                  << "1. Sequential\n"
-                  << "2. OpenMP\n"
-                  << "3. MPI\n"
-                  << "4. Run all and compare\n"
-                  << "0. Exit\n\n"
-                  << "Your choice: ";
-        std::cin >> choice;
-        std::cin.ignore(
-            std::numeric_limits<std::streamsize>::max(), '\n');
-
-        if (choice >= 1 && choice <= 4)
+        if (rank == 0)
         {
-            std::cout << "Input image path [Data/Input/test.jpg]: ";
-            std::string enteredPath;
-            std::getline(std::cin, enteredPath);
-            if (!enteredPath.empty())
-            {
-                std::copy_n(
-                    enteredPath.c_str(),
-                    std::min(enteredPath.size(), sizeof(imagePath) - 1),
-                    imagePath);
-                imagePath[std::min(
-                    enteredPath.size(), sizeof(imagePath) - 1)] = '\0';
-            }
-
-            if (choice == 2 || choice == 4)
-            {
-                std::cout << "OpenMP thread count [4]: ";
-                std::string enteredThreads;
-                std::getline(std::cin, enteredThreads);
-                if (!enteredThreads.empty())
-                {
-                    try
-                    {
-                        threadCount = std::stoi(enteredThreads);
-                    }
-                    catch (...)
-                    {
-                        threadCount = 4;
-                    }
-                }
-                if (threadCount < 1)
-                {
-                    threadCount = 1;
-                }
-            }
+            std::cerr << "Usage: mpirun -np <processes> " << argv[0]
+                      << " --benchmark <image-path> <openmp-threads>\\n";
         }
+        MPI_Finalize();
+        return 1;
+    }
+
+    const std::string enteredPath = argv[2];
+    if (enteredPath.empty() || enteredPath.size() >= sizeof(imagePath))
+    {
+        if (rank == 0) std::cerr << "Invalid or too-long image path.\\n";
+        MPI_Finalize();
+        return 1;
+    }
+    std::copy(enteredPath.begin(), enteredPath.end(), imagePath);
+    imagePath[enteredPath.size()] = '\\0';
+
+    try
+    {
+        threadCount = std::stoi(argv[3]);
+    }
+    catch (...)
+    {
+        if (rank == 0) std::cerr << "OpenMP thread count must be a positive integer.\\n";
+        MPI_Finalize();
+        return 1;
+    }
+    if (threadCount < 1)
+    {
+        if (rank == 0) std::cerr << "OpenMP thread count must be positive.\\n";
+        MPI_Finalize();
+        return 1;
     }
 
     MPI_Bcast(&choice, 1, MPI_INT, 0, MPI_COMM_WORLD);
@@ -485,7 +471,9 @@ int main(int argc, char* argv[])
                         mpi.timeMs,
                         processCount,
                         openMPCorrect,
-                        mpiCorrect);
+                        mpiCorrect,
+                        width,
+                        height);
 
                     std::cout << "\n============== COMPARISON ==============\n"
                               << std::left << std::setw(16) << "Method"
