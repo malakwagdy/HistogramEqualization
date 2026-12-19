@@ -128,7 +128,8 @@ for mode in ("openmp", "mpi"):
             with open(path, newline="") as f:
                 rows = list(csv.DictReader(f))
             by_name = {r["implementation"]: r for r in rows}
-            implementation = {"openmp": "OpenMP", "mpi": "MPI"}[mode]\n            p, s = by_name[implementation], by_name["Sequential"]
+            implementation = {"openmp": "OpenMP", "mpi": "MPI"}[mode]
+            p, s = by_name[implementation], by_name["Sequential"]
             metadata = {k: p[k] for k in ("width", "height", "pixels")}
             parallel.append(float(p["time_ms"]))
             sequential.append(float(s["time_ms"]))
