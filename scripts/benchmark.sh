@@ -33,7 +33,7 @@ for image in "${IMAGES[@]}"; do [[ -f "$image" ]] || die "Input image not found:
 for n in "${THREADS[@]}" "${PROCESSES[@]}"; do [[ "$n" =~ ^[1-9][0-9]*$ ]] || die "Worker counts must be positive integers."; done
 
 # A unique run directory prevents stale measurements from previous runs mixing in.
-RUN_ID="$(date +%Y%m%d_%H%M%S)"
+RUN_ID="$(date +%Y%m%d_%H%M%S)_$"
 RESULT_ROOT="$RESULTS_DIR/$RUN_ID"
 RAW_DIR="$RESULT_ROOT/raw"
 mkdir -p "$RAW_DIR" Data/Output
@@ -50,7 +50,7 @@ run_one() {
     mkdir -p "$config_dir"
 
     echo "[$mode] image=$image workers=$workers run=$run_number/$RUNS"
-    if ! OMP_NUM_THREADS="$omp_threads" mpirun -np "$mpi_processes" \
+    if ! OMP_NUM_THREADS="$omp_threads" mpirun --oversubscribe -np "$mpi_processes" \
         "$BINARY" --benchmark "$image" "$omp_threads" > "$config_dir/latest.log" 2>&1; then
         cat "$config_dir/latest.log" >&2
         die "Execution failed: mode=$mode image=$image workers=$workers run=$run_number"
@@ -128,13 +128,13 @@ for mode in ("openmp", "mpi"):
             with open(path, newline="") as f:
                 rows = list(csv.DictReader(f))
             by_name = {r["implementation"]: r for r in rows}
-            p, s = by_name[mode.capitalize()], by_name["Sequential"]
+            implementation = {"openmp": "OpenMP", "mpi": "MPI"}[mode]\n            p, s = by_name[implementation], by_name["Sequential"]
             metadata = {k: p[k] for k in ("width", "height", "pixels")}
             parallel.append(float(p["time_ms"]))
             sequential.append(float(s["time_ms"]))
             correctness.append(p["correct"].strip().lower() == "true")
             raw_rows.append({
-                "image": image, "implementation": mode.capitalize(),
+                "image": image, "implementation": implementation,
                 "workers": p["workers"], "run": os.path.basename(path).split("_run_")[-1].removesuffix(".csv"),
                 "time_ms": p["time_ms"], "sequential_time_ms": s["time_ms"],
                 "speedup": f"{float(s['time_ms']) / float(p['time_ms']):.6f}",
@@ -146,7 +146,7 @@ for mode in ("openmp", "mpi"):
         workers = int(config.rsplit("_", 1)[1])
         med_p, med_s = statistics.median(parallel), statistics.median(sequential)
         summary_rows.append({
-            "image": image, **metadata, "implementation": mode.capitalize(),
+            "image": image, **metadata, "implementation": {"openmp": "OpenMP", "mpi": "MPI"}[mode],
             "workers": workers, "runs": len(parallel),
             "mean_time_ms": f"{statistics.mean(parallel):.6f}",
             "median_time_ms": f"{med_p:.6f}",
