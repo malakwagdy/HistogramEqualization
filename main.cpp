@@ -322,19 +322,22 @@ void writeComparisonCsv(
         throw std::runtime_error("Could not write comparison CSV: " + path);
     }
 
-    file << "implementation,workers,time_ms,speedup,efficiency,correct\n";
+    file << "implementation,workers,time_ms,speedup,efficiency,correct,width,height,pixels\\n";
     file << std::fixed << std::setprecision(6);
-    file << "Sequential,1," << sequentialMs << ",1.000000,1.000000,true\n";
+    file << "Sequential,1," << sequentialMs << ",1.000000,1.000000,true,"
+         << width << "," << height << "," << static_cast<long long>(width) * height << "\\n";
     file << "OpenMP," << threadCount << ","
          << openMPMs << ","
          << sequentialMs / openMPMs << ","
          << sequentialMs / openMPMs / threadCount << ","
-         << (openMPCorrect ? "true" : "false") << "\n";
+         << (openMPCorrect ? "true" : "false") << ","
+         << width << "," << height << "," << static_cast<long long>(width) * height << "\\n";
     file << "MPI," << processCount << ","
          << mpiMs << ","
          << sequentialMs / mpiMs << ","
          << sequentialMs / mpiMs / processCount << ","
-         << (mpiCorrect ? "true" : "false") << "\n";
+         << (mpiCorrect ? "true" : "false") << ","
+         << width << "," << height << "," << static_cast<long long>(width) * height << "\\n";
 }
 
 int main(int argc, char* argv[])
