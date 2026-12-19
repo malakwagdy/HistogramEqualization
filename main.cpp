@@ -355,7 +355,7 @@ int main(int argc, char* argv[])
         if (rank == 0)
         {
             std::cerr << "Usage: mpirun -np <processes> " << argv[0]
-                      << " --benchmark <image-path> <openmp-threads>\\n";
+                      << " --benchmark <image-path> <openmp-threads>\n";
         }
         MPI_Finalize();
         return 1;
@@ -364,12 +364,12 @@ int main(int argc, char* argv[])
     const std::string enteredPath = argv[2];
     if (enteredPath.empty() || enteredPath.size() >= sizeof(imagePath))
     {
-        if (rank == 0) std::cerr << "Invalid or too-long image path.\\n";
+        if (rank == 0) std::cerr << "Invalid or too-long image path.\n";
         MPI_Finalize();
         return 1;
     }
     std::copy(enteredPath.begin(), enteredPath.end(), imagePath);
-    imagePath[enteredPath.size()] = '\\0';
+    imagePath[enteredPath.size()] = '\0';
 
     try
     {
@@ -377,13 +377,13 @@ int main(int argc, char* argv[])
     }
     catch (...)
     {
-        if (rank == 0) std::cerr << "OpenMP thread count must be a positive integer.\\n";
+        if (rank == 0) std::cerr << "OpenMP thread count must be a positive integer.\n";
         MPI_Finalize();
         return 1;
     }
     if (threadCount < 1)
     {
-        if (rank == 0) std::cerr << "OpenMP thread count must be positive.\\n";
+        if (rank == 0) std::cerr << "OpenMP thread count must be positive.\n";
         MPI_Finalize();
         return 1;
     }
