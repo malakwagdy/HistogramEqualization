@@ -55,7 +55,7 @@ void createImage(const int* image, int width, int height, int index)
         output[i] = static_cast<unsigned char>(val);
     }
 
-    string outPath = "../Data/Output/outputRes" + to_string(index) + ".png";
+    string outPath = "./Data/Output/outputRes" + to_string(index) + ".png";
     stbi_write_png(outPath.c_str(), width, height, 1, output, width);
 
     delete[] output;
@@ -83,7 +83,7 @@ int main()
 
     if (rank == 0)
     {
-        string img = "../Data/Input/test.jpg";
+        string img = "./Data/Input/test.jpg";
         imageData = inputImage(&ImageWidth, &ImageHeight, img);
         totalPixels = ImageWidth * ImageHeight;
         for (int i = 0; i < size; i++)
