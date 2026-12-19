@@ -36,3 +36,9 @@ compile_commands.json
 # Logs and temporary files
 *.log
 *.tmp
+
+Data/Output/*
+
+MPI
+openMP
+sequential
