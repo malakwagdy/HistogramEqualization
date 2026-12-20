@@ -42,7 +42,7 @@ int *inputImage(int *w, int *h, const string &imagePath)
 
 void createImage(const int *image, int width, int height, int index)
 {
-    create_directories("../Data/Output");
+    create_directories("./Data/Output");
 
     int totalPixels = width * height;
     unsigned char *output = new unsigned char[totalPixels];
